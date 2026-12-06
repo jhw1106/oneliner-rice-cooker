@@ -19,13 +19,20 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-// Validate the line: single line, 1-140 characters, not only whitespace.
+// Validate the line: single line, 1-140 characters, not only whitespace,
+// no leading/trailing whitespace, no control characters.
 const chars = [...LINE];
 if (chars.length < 1 || chars.length > MAX_CHARS) {
   fail(`line is ${chars.length} characters, must be 1-${MAX_CHARS}`);
 }
 if (LINE.trim().length === 0) {
   fail("line is only whitespace");
+}
+if (LINE !== LINE.trim()) {
+  fail("line has leading or trailing whitespace");
+}
+if (/[\u0000-\u001f\u007f]/.test(LINE)) {
+  fail("line contains control characters");
 }
 if (LINE.includes("\n") || LINE.includes("\r")) {
   fail("line must be a single line");
